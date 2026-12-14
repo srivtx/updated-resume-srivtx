@@ -16,7 +16,8 @@ export type CoverId =
   | "deriva"
   | "deepforge"
   | "customs"
-  | "reduction";
+  | "reduction"
+  | "wavicle";
 
 export const HUES: Record<CoverId, { bright: string; deep: string }> = {
   tulip: { bright: "#ff6fb5", deep: "#3a0f25" }, // tulip labs' own pair
@@ -26,6 +27,7 @@ export const HUES: Record<CoverId, { bright: string; deep: string }> = {
   deepforge: { bright: "#f2582a", deep: "#4a1507" },
   customs: { bright: "#1f8fe0", deep: "#0b2c47" },
   reduction: { bright: "#d63e5f", deep: "#36101b" },
+  wavicle: { bright: "#8a4fd8", deep: "#221238" }, // dusk, the essay's own ink
 };
 
 /* ---------- replay: hover on a mouse, first sight on touch ---------- */
@@ -219,6 +221,29 @@ function Reduction({ run }: { run: number }) {
   );
 }
 
+// What I think of the person I love — a wave of pixels that collapses,
+// left to right, into one point, then spreads out again
+const WAVE = [
+  ".......",
+  ".##....",
+  ".......",
+  "#..#..#",
+  ".......",
+  "....##.",
+  ".......",
+];
+function Wavicle({ run }: { run: number }) {
+  const cs = cells(WAVE);
+  return (
+    <Svg w={7} h={7} run={run}>
+      {cs.map((c, i) => (
+        <Px key={i} c={c} cls="mk-out" d={c.x * 70} />
+      ))}
+      <Px c={{ x: 3, y: 3 }} cls="mk-in" d={300} style={{ opacity: 0 }} />
+    </Svg>
+  );
+}
+
 const MARKS: Record<CoverId, (p: { run: number }) => JSX.Element> = {
   tulip: Tulip,
   morphotype: Morph,
@@ -227,6 +252,7 @@ const MARKS: Record<CoverId, (p: { run: number }) => JSX.Element> = {
   deepforge: DeepForge,
   customs: Customs,
   reduction: Reduction,
+  wavicle: Wavicle,
 };
 
 /* ---------- the cover ---------- */

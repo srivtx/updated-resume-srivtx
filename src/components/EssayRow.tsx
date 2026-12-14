@@ -21,7 +21,7 @@ export function EssayRow({ e }: { e: Essay }) {
       className="dim-item group/item flex w-full items-start gap-4 sm:gap-5 py-4 border-b border-neutral-200 dark:border-neutral-800 touch-manipulation"
       style={{ WebkitTapHighlightColor: "transparent" }}
     >
-      <MarkTile id="reduction" run={run} className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] shrink-0" />
+      <MarkTile id={e.cover} run={run} className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="text-[16px] sm:text-[17px] leading-snug font-medium text-black/85 dark:text-white/85">

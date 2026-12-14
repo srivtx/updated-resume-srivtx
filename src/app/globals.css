@@ -207,6 +207,9 @@ body {
 .dark .essay {
   --ink: #f27791;
 }
+/* dusk: the violet just after sunset, for the softer essays */
+.essay[data-ink="dusk"] { --ink: #8a4fd8; }
+.dark .essay[data-ink="dusk"] { --ink: #b994f5; }
 .essay[data-ink="blue"] { --ink: #006fee; }
 .dark .essay[data-ink="blue"] { --ink: #4d9fff; }
 .essay[data-ink="graphite"] { --ink: #18181b; }
@@ -257,6 +260,94 @@ body {
 .dark .essay-signature {
   color: rgb(255 255 255 / 0.6);
 }
+
+/* stanzas: the author's own line breaks, each long line hanging under itself */
+.essay-verse {
+  font-family: var(--font-reading), Georgia, serif;
+  font-size: 18px;
+  line-height: 1.62;
+  max-width: 34em;
+  margin: 0 0 1.9em;
+  padding-left: 1.1em;
+  border-left: 1px solid var(--ink-soft);
+  color: rgb(0 0 0 / 0.82);
+  font-optical-sizing: auto;
+}
+.dark .essay-verse {
+  color: rgb(255 255 255 / 0.8);
+}
+.essay-verse-line {
+  display: block;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .essay-verse {
+    font-size: 19.5px;
+    margin-left: -1.1em;
+  }
+}
+
+/* a stretched word breathes out once: the letters part, then settle a
+   little wider than they started */
+.essay-stretch {
+  display: inline-block;
+  text-indent: 0;
+  letter-spacing: 0.035em;
+}
+.verse-js .essay-verse-line {
+  opacity: 0;
+  transform: translateY(0.45em);
+  filter: blur(3px);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 0.8, 0.24, 1), filter 0.9s ease;
+  transition-delay: calc(var(--i, 0) * 260ms);
+}
+.verse-js .is-read .essay-verse-line {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.verse-js .is-read .essay-stretch {
+  animation: stretch-out 2.4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  animation-delay: calc(var(--i, 0) * 260ms + 500ms);
+}
+@keyframes stretch-out {
+  0% { letter-spacing: -0.04em; }
+  55% { letter-spacing: 0.14em; color: var(--ink); }
+  100% { letter-spacing: 0.035em; }
+}
+
+/* pull quotes: a line from the text, large, in the title face */
+.essay-pull {
+  position: relative;
+  max-width: 22em;
+  margin: 2.6rem 0 2.8rem;
+  padding: 0.2rem 0 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 28px;
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+  color: rgb(0 0 0 / 0.86);
+  text-wrap: balance;
+}
+.dark .essay-pull {
+  color: rgb(255 255 255 / 0.88);
+}
+.essay-pull::before {
+  content: "";
+  display: block;
+  width: 2.2rem;
+  height: 2px;
+  margin-bottom: 1rem;
+  background: var(--ink);
+}
+@media (min-width: 640px) {
+  .essay-pull {
+    font-size: 34px;
+  }
+}
+
 
 /* ---- essay figures ---- */
 

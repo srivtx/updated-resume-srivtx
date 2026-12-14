@@ -1,6 +1,6 @@
 "use client";
 
-// Figures for "the state of reduction" — drawn in code, one idea each.
+// Figures for the essays — drawn in code, one idea each.
 // Visual language: graph-paper dots, hairlines in the text colour, square
 // tiles as people, one ink (var(--ink)) for whatever the figure is about.
 // Motion is quiet and happens once, when the figure is read: tiles drop
@@ -701,11 +701,318 @@ function Lateral({ n }: { n: number }) {
   );
 }
 
+/* ---------- "what i think of the person i love" ---------- */
+
+// a small seeded random, so the drawings are the same on every visit
+function seeded(seed: number) {
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- fig 1: wavicle ---------- */
+
+// Asked "what do you do?", everything collapses into one point in a box.
+// A moment later it is spread out again as a wave. Tap to switch.
+function Wavicle({ n }: { n: number }) {
+  const s = useStaged(900);
+  const [flip, setFlip] = useState(false);
+  const wave = s.after !== flip;
+  const W = 640;
+  const H = 260;
+  const N = 37;
+  const T = 7;
+  const cx = W / 2;
+  const cy = 132;
+  const pts = Array.from({ length: N }, (_, i) => {
+    const u = i / (N - 1);
+    const x = 44 + u * (W - 88);
+    // a wave packet: tallest in the middle, quiet at the edges
+    const env = Math.exp(-Math.pow((u - 0.5) / 0.26, 2));
+    const y = cy - Math.sin(u * Math.PI * 7) * 74 * env;
+    return { x, y, d: Math.abs(u - 0.5) };
+  });
+
+  return (
+    <Frame
+      n={n}
+      title="Wavicle"
+      staged={s}
+      caption={
+        <>
+          Asked what I do, everything I am collapses into one point in a box. A moment later it is
+          spread out again, a wave across everything I want to know. Tap the drawing to switch.
+        </>
+      }
+    >
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-hidden
+        className="text-black dark:text-white"
+        onClick={() => setFlip((f) => !f)}
+        style={{ cursor: "pointer" }}
+      >
+        <Paper w={W} h={H} id="f-wav" />
+        {/* the box we get asked to fit into */}
+        <g style={{ opacity: wave ? 0 : 1, transition: "opacity 0.6s ease" }}>
+          <rect x={cx - 26} y={cy - 26} width="52" height="52" fill="none" stroke="currentColor" strokeOpacity="0.45" />
+          <text x={cx} y={cy - 40} textAnchor="middle" className={label} fillOpacity="0.6">
+            “so, what do you do?”
+          </text>
+          <text x={cx} y={cy + 48} textAnchor="middle" className={label} fillOpacity="0.45">
+            one identity
+          </text>
+        </g>
+        {/* the trail of the wave, drawn as it spreads */}
+        <path
+          d={pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}
+          fill="none"
+          stroke="var(--ink)"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+          pathLength={1}
+          className="fig-draw"
+          style={{ strokeDashoffset: wave ? 0 : 1, transitionDelay: wave ? "350ms" : "0ms" }}
+        />
+        {pts.map((p, i) => (
+          <rect
+            key={i}
+            x={p.x - T / 2}
+            y={p.y - T / 2}
+            width={T}
+            height={T}
+            fill="var(--ink)"
+            className="fig-slide"
+            style={{
+              transform: wave ? "none" : `translate(${(cx - p.x).toFixed(1)}px, ${(cy - p.y).toFixed(1)}px)`,
+              transitionDelay: `${Math.round((wave ? p.d : 0.5 - p.d) * 900)}ms`,
+              opacity: wave ? 0.35 + 0.65 * (1 - p.d * 2) : 1,
+            }}
+          />
+        ))}
+        <g style={{ opacity: wave ? 1 : 0, transition: "opacity 0.6s ease", transitionDelay: wave ? "900ms" : "0ms" }}>
+          <text x={44} y={H - 16} className={label} fillOpacity="0.5">
+            atoms
+          </text>
+          <text x={W * 0.3} y={H - 16} textAnchor="middle" className={label} fillOpacity="0.5">
+            information theory
+          </text>
+          <text x={W * 0.5} y={H - 16} textAnchor="middle" className={label} fillOpacity="0.5">
+            ontology
+          </text>
+          <text x={W * 0.7} y={H - 16} textAnchor="middle" className={label} fillOpacity="0.5">
+            psychology
+          </text>
+          <text x={W - 44} y={H - 16} textAnchor="end" className={label} fillOpacity="0.5">
+            number theory
+          </text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ---------- fig 2: lossy ---------- */
+
+// what is felt, on the left; the narrow slit of language; the few pieces
+// that reach the other person
+function Lossy({ n }: { n: number }) {
+  const s = useStaged(900);
+  const W = 640;
+  const H = 280;
+  const slit = { x: 352, y: 140, gap: 22 };
+  const rnd = seeded(7);
+  const feel = Array.from({ length: 84 }, () => {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd());
+    return {
+      x: 168 + Math.cos(a) * r * 128,
+      y: 140 + Math.sin(a) * r * 92,
+      o: 0.25 + rnd() * 0.75,
+      t: 4 + Math.round(rnd() * 5),
+    };
+  });
+  // the few that get through, and where they land: a short row of words
+  const through = [5, 21, 38, 52, 70];
+  const land = (k: number) => ({ x: 452 + k * 30, y: slit.y });
+
+  return (
+    <Frame
+      n={n}
+      title="Language"
+      staged={s}
+      caption={
+        <>
+          Everything felt in the moment, on the left. Only a few pieces fit through words, and
+          what reaches the other person is a short row of them. The size of the loss may be
+          different for different people.
+        </>
+      }
+    >
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden className="text-black dark:text-white">
+        <Paper w={W} h={H} id="f-lossy" />
+        {/* the slit */}
+        <line x1={slit.x} x2={slit.x} y1="34" y2={slit.y - slit.gap / 2} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.5" />
+        <line x1={slit.x} x2={slit.x} y1={slit.y + slit.gap / 2} y2={H - 44} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.5" />
+        <text x={slit.x} y="24" textAnchor="middle" className={label} fillOpacity="0.6">
+          language
+        </text>
+
+        {feel.map((p, i) => {
+          const k = through.indexOf(i);
+          if (k >= 0) {
+            const to = land(k);
+            return (
+              <rect
+                key={i}
+                x={p.x - 4}
+                y={p.y - 4}
+                width="8"
+                height="8"
+                fill="var(--ink)"
+                className="fig-slide"
+                style={{
+                  transform: s.after ? `translate(${(to.x - p.x).toFixed(1)}px, ${(to.y - p.y).toFixed(1)}px)` : "none",
+                  transitionDelay: s.after ? `${k * 160}ms` : "0ms",
+                }}
+              />
+            );
+          }
+          return (
+            <rect
+              key={i}
+              x={p.x - p.t / 2}
+              y={p.y - p.t / 2}
+              width={p.t}
+              height={p.t}
+              fill="var(--ink)"
+              className="fig-dim"
+              style={{ opacity: s.after ? p.o * 0.16 : p.o, transitionDelay: s.after ? `${600 + (i % 9) * 60}ms` : "0ms" }}
+            />
+          );
+        })}
+
+        <text x="168" y={H - 16} textAnchor="middle" className={label} fillOpacity="0.55">
+          what i feel
+        </text>
+        <text x={land(2).x} y={H - 16} textAnchor="middle" className={`${label} fig-fade-in`} fillOpacity="0.55" style={{ transitionDelay: s.after ? "1200ms" : "0ms" }}>
+          what reaches you
+        </text>
+        <path
+          d={`M${land(0).x - 6} ${slit.y + 18} h${land(4).x - land(0).x + 12}`}
+          stroke="currentColor"
+          strokeOpacity="0.35"
+          pathLength={1}
+          className="fig-draw"
+          style={{ transitionDelay: s.after ? "1000ms" : "0ms" }}
+        />
+      </svg>
+    </Frame>
+  );
+}
+
+/* ---------- fig 3: association ---------- */
+
+const PAIRS: [string, string][] = [
+  ["an emotion", "a word"],
+  ["a place", "a feeling"],
+  ["an event", "a trauma"],
+  ["the smell of ghee", "my mother, making it"],
+];
+
+function Association({ n }: { n: number }) {
+  const s = useStaged(700);
+  const W = 640;
+  const H = 272;
+  const a = 210;
+  const b = 430;
+  const ys = [52, 104, 156, 214];
+
+  return (
+    <Frame
+      n={n}
+      title="Association"
+      staged={s}
+      caption={
+        <>
+          We tie emotions to words, places to feelings, events to trauma, smells to moments. The
+          tie can stay long after the moment, so a good thing gets missed: I still hate ghee.
+        </>
+      }
+    >
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden className="text-black dark:text-white">
+        <Paper w={W} h={H} id="f-assoc" />
+        {PAIRS.map(([l, r], i) => {
+          const y = ys[i];
+          const mine = i === PAIRS.length - 1;
+          const ink = mine ? "var(--ink)" : "currentColor";
+          const op = mine ? 1 : 0.5;
+          const d = `M${a + 8} ${y} C${a + 80} ${y - 26} ${b - 80} ${y + 26} ${b - 8} ${y}`;
+          return (
+            <g key={i}>
+              <text x={a - 14} y={y + 3.5} textAnchor="end" className={label} style={{ fill: mine ? "var(--ink)" : undefined }} fillOpacity={mine ? 1 : 0.6}>
+                {l}
+              </text>
+              <rect x={a - 4} y={y - 4} width="8" height="8" fill={ink} fillOpacity={op} />
+              <path
+                d={d}
+                fill="none"
+                stroke={ink}
+                strokeOpacity={op}
+                strokeWidth={mine ? 1.6 : 1}
+                strokeLinecap="round"
+                pathLength={1}
+                className="fig-draw"
+                style={{ transitionDelay: s.after ? `${i * 520}ms` : "0ms" }}
+              />
+              <rect
+                x={b - 4}
+                y={y - 4}
+                width="8"
+                height="8"
+                fill={ink}
+                fillOpacity={op}
+                className="fig-fade-in"
+                style={{ transitionDelay: s.after ? `${i * 520 + 700}ms` : "0ms" }}
+              />
+              <text
+                x={b + 14}
+                y={y + 3.5}
+                className={`${label} fig-fade-in`}
+                fillOpacity={mine ? 1 : 0.6}
+                style={{ fill: mine ? "var(--ink)" : undefined, transitionDelay: s.after ? `${i * 520 + 700}ms` : "0ms" }}
+              >
+                {r}
+              </text>
+            </g>
+          );
+        })}
+        {/* what the last tie left behind */}
+        <g className="fig-fade-in" style={{ transitionDelay: s.after ? "2900ms" : "0ms" }}>
+          <line x1={a} x2={a} y1={ys[3] + 8} y2={ys[3] + 26} stroke="var(--ink)" strokeOpacity="0.6" />
+          <text x={a} y={ys[3] + 42} textAnchor="middle" className={label} style={{ fill: "var(--ink)" }}>
+            so i hate ghee
+          </text>
+        </g>
+        <line x1={a - 160} x2={b + 160} y1={ys[2] + 29.5} y2={ys[2] + 29.5} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="2 4" />
+      </svg>
+    </Frame>
+  );
+}
+
 /* ---------- dispatcher ---------- */
 
 export function EssayFigure({ id, n }: { id: FigureId; n: number }) {
   if (id === "reduction") return <Reduction n={n} />;
   if (id === "two-directions") return <TwoDirections n={n} />;
   if (id === "gap") return <Gap n={n} />;
+  if (id === "wavicle") return <Wavicle n={n} />;
+  if (id === "lossy") return <Lossy n={n} />;
+  if (id === "association") return <Association n={n} />;
   return <Lateral n={n} />;
 }

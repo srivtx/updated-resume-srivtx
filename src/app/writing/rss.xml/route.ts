@@ -18,7 +18,11 @@ export function GET() {
           .map((b) =>
             b.kind === "p"
               ? `<p>${esc(b.text).replace(/==(.+?)==/g, "<mark>$1</mark>")}</p>`
-              : `<p><em>(a drawn figure — <a href="${url}">see it on the site</a>)</em></p>`,
+              : b.kind === "verse"
+                ? `<p>${b.lines.map(esc).join("<br/>")}</p>`
+                : b.kind === "pull"
+                  ? "" // a repeat of a line in the text; the feed keeps just the text
+                  : `<p><em>(a drawn figure — <a href="${url}">see it on the site</a>)</em></p>`,
           )
           .join("") + (e.signature ? `<p>${esc(e.signature)}</p>` : "");
       return `    <item>

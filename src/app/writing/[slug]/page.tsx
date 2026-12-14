@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { essays, formatDate, getEssay, readingTime } from "@/lib/writing";
@@ -6,6 +7,7 @@ import { SubPageShell } from "@/components/SubPageShell";
 import { EssayFigure } from "@/components/essay/Figures";
 import { InkSwitch } from "@/components/essay/InkSwitch";
 import { ReadingLine } from "@/components/essay/ReadingLine";
+import { StanzaWatch } from "@/components/essay/StanzaWatch";
 import { reading } from "../fonts";
 import { pageMeta, JsonLd, essayLd } from "@/lib/seo";
 
@@ -38,6 +40,23 @@ function Text({ text }: { text: string }) {
   );
 }
 
+// a word the author stretched ("itttt", "wellllll") breathes out once as
+// it is read: any run of three or more of the same letter
+function Verse({ text }: { text: string }) {
+  const parts = text.split(/(\S*([a-z])\2{2,}\S*)/gi);
+  const out: ReactNode[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 3 === 0) out.push(parts[i]);
+    else if (i % 3 === 1)
+      out.push(
+        <span key={i} className="essay-stretch">
+          {parts[i]}
+        </span>,
+      );
+  }
+  return <>{out}</>;
+}
+
 export default function EssayPage({ params }: { params: { slug: string } }) {
   const e = getEssay(params.slug);
   if (!e) notFound();
@@ -46,7 +65,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
   return (
     <SubPageShell>
       <JsonLd data={essayLd(e)} />
-      <article className={`${reading.variable} essay`} data-ink="rose" data-motion="once">
+      <article className={`${reading.variable} essay`} data-ink={e.ink ?? "rose"} data-motion="once">
         <ReadingLine />
         <header className="pt-2 sm:pt-4 pb-8 sm:pb-10 border-b border-neutral-200 dark:border-neutral-800">
           <p className="font-mono text-[11px] text-black/55 dark:text-white/50">
@@ -74,6 +93,18 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
               <p key={i}>
                 <Text text={b.text} />
               </p>
+            ) : b.kind === "verse" ? (
+              <p key={i} className="essay-verse">
+                {b.lines.map((line, j) => (
+                  <span key={j} className="essay-verse-line">
+                    <Verse text={line} />
+                  </span>
+                ))}
+              </p>
+            ) : b.kind === "pull" ? (
+              <blockquote key={i} className="essay-pull" aria-hidden>
+                {b.text}
+              </blockquote>
             ) : (
               <EssayFigure key={i} id={b.id} n={++fig} />
             ),
@@ -93,6 +124,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
           )}
         </footer>
         <InkSwitch />
+        <StanzaWatch />
       </article>
     </SubPageShell>
   );
