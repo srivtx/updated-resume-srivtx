@@ -11,6 +11,8 @@ import { StanzaWatch } from "@/components/essay/StanzaWatch";
 import { WaveHero } from "@/components/essay/WaveHero";
 import { PullScrub } from "@/components/essay/PullScrub";
 import { WaveCoda } from "@/components/essay/WaveCoda";
+import { WaveLine } from "@/components/essay/WaveLine";
+import { DuskFall } from "@/components/essay/DuskFall";
 import { reading } from "../fonts";
 import { pageMeta, JsonLd, essayLd } from "@/lib/seo";
 
@@ -100,7 +102,8 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
         data-motion="once"
         data-stage={e.stage ? "" : undefined}
       >
-        <ReadingLine />
+        {e.stage ? <WaveLine /> : <ReadingLine />}
+        {e.stage && <DuskFall />}
         <header className="pt-2 sm:pt-4 pb-8 sm:pb-10 border-b border-neutral-200 dark:border-neutral-800">
           {e.stage && <WaveHero />}
           <p className="font-mono text-[11px] text-black/55 dark:text-white/50">

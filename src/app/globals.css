@@ -399,6 +399,25 @@ body {
 .stage-js .essay-pull .pw.is-lit { opacity: 1; }
 .stage-js .essay-pull .pw.is-head { color: var(--ink); }
 
+/* dusk rising from the bottom of the screen as the essay is read */
+.essay-dusk {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 115%, color-mix(in srgb, var(--ink) 30%, transparent), transparent 70%),
+    linear-gradient(to top, color-mix(in srgb, var(--ink) 12%, transparent), transparent 55%);
+  mix-blend-mode: multiply;
+  transition: opacity 0.4s linear;
+}
+.dark .essay-dusk {
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  .essay-dusk { transition: none; }
+}
+
 /* the wave mark, settling flat */
 .essay-coda {
   --c: 11px;
