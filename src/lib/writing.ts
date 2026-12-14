@@ -30,6 +30,10 @@ export type Essay = {
   cover: EssayCover;
   // the figures' one colour (globals.css: .essay[data-ink=…]); rose if unset
   ink?: "rose" | "dusk";
+  // the bolder staging: a live wave across the head that collapses to one
+  // square as you scroll, pull quotes that light up word by word, and the
+  // cover mark settling flat at the end
+  stage?: boolean;
   blocks: Block[];
 };
 
@@ -42,6 +46,7 @@ export const essays: Essay[] = [
     topic: "feeling",
     signature: "sribatsha dash …",
     cover: "wavicle",
+    stage: true,
     ink: "dusk",
     blocks: [
       { kind: "verse", lines: [

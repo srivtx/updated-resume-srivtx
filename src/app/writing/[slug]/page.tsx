@@ -8,6 +8,9 @@ import { EssayFigure } from "@/components/essay/Figures";
 import { InkSwitch } from "@/components/essay/InkSwitch";
 import { ReadingLine } from "@/components/essay/ReadingLine";
 import { StanzaWatch } from "@/components/essay/StanzaWatch";
+import { WaveHero } from "@/components/essay/WaveHero";
+import { PullScrub } from "@/components/essay/PullScrub";
+import { WaveCoda } from "@/components/essay/WaveCoda";
 import { reading } from "../fonts";
 import { pageMeta, JsonLd, essayLd } from "@/lib/seo";
 
@@ -41,20 +44,46 @@ function Text({ text }: { text: string }) {
 }
 
 // a word the author stretched ("itttt", "wellllll") breathes out once as
-// it is read: any run of three or more of the same letter
+// it is read: any run of three or more of the same letter, and within it
+// the run itself, which parts the furthest
 function Verse({ text }: { text: string }) {
   const parts = text.split(/(\S*([a-z])\2{2,}\S*)/gi);
   const out: ReactNode[] = [];
   for (let i = 0; i < parts.length; i++) {
     if (i % 3 === 0) out.push(parts[i]);
-    else if (i % 3 === 1)
+    else if (i % 3 === 1) {
+      const m = parts[i].match(/^(.*?)(([a-z])\3{2,})(.*)$/i);
       out.push(
         <span key={i} className="essay-stretch">
-          {parts[i]}
+          {m ? (
+            <>
+              {m[1]}
+              <span className="essay-run">{m[2]}</span>
+              {m[4]}
+            </>
+          ) : (
+            parts[i]
+          )}
         </span>,
       );
+    }
   }
   return <>{out}</>;
+}
+
+// a pull quote as words, so a staged essay can light them one by one
+function Pull({ text }: { text: string }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i} className="pw">
+          {w}
+          {i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
 }
 
 export default function EssayPage({ params }: { params: { slug: string } }) {
@@ -65,9 +94,15 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
   return (
     <SubPageShell>
       <JsonLd data={essayLd(e)} />
-      <article className={`${reading.variable} essay`} data-ink={e.ink ?? "rose"} data-motion="once">
+      <article
+        className={`${reading.variable} essay`}
+        data-ink={e.ink ?? "rose"}
+        data-motion="once"
+        data-stage={e.stage ? "" : undefined}
+      >
         <ReadingLine />
         <header className="pt-2 sm:pt-4 pb-8 sm:pb-10 border-b border-neutral-200 dark:border-neutral-800">
+          {e.stage && <WaveHero />}
           <p className="font-mono text-[11px] text-black/55 dark:text-white/50">
             <Link href="/writing" className="hover:text-black dark:hover:text-white transition-colors">
               writing
@@ -79,7 +114,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
             <span className="mx-2 text-black/20 dark:text-white/20">·</span>
             {readingTime(e)}
           </p>
-          <h1 className="mt-5 font-serif text-[36px] sm:text-[46px] leading-[1.04] tracking-[-0.01em] text-neutral-900 dark:text-neutral-50">
+          <h1 className="essay-title mt-5 font-serif text-[36px] sm:text-[46px] leading-[1.04] tracking-[-0.01em] text-neutral-900 dark:text-neutral-50">
             {e.title}
           </h1>
           <p className="mt-4 font-reading italic text-[18px] sm:text-[21px] leading-snug text-neutral-500 dark:text-neutral-400 max-w-[34em]">
@@ -103,7 +138,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
               </p>
             ) : b.kind === "pull" ? (
               <blockquote key={i} className="essay-pull" aria-hidden>
-                {b.text}
+                {e.stage ? <Pull text={b.text} /> : b.text}
               </blockquote>
             ) : (
               <EssayFigure key={i} id={b.id} n={++fig} />
@@ -111,6 +146,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
           )}
 
           {e.signature && <p className="essay-signature">{e.signature}</p>}
+          {e.stage && <WaveCoda />}
         </div>
 
         <footer className="mt-12 pt-5 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 font-mono text-[11px] text-black/55 dark:text-white/50">
@@ -125,6 +161,7 @@ export default function EssayPage({ params }: { params: { slug: string } }) {
         </footer>
         <InkSwitch />
         <StanzaWatch />
+        {e.stage && <PullScrub />}
       </article>
     </SubPageShell>
   );
